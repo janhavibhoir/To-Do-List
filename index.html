@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My To-Do List</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🌟 My To-Do List</h1>
+    <div class="add-task">
+      <input id="taskInput" placeholder="Enter a task..." />
+      <button id="addBtn">➕ Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const input = document.getElementById("taskInput");
+    const list = document.getElementById("taskList");
+
+    function saveTasks() {
+      const tasks = [];
+      list.querySelectorAll("li span").forEach(span => tasks.push(span.textContent));
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addTask(text) {
+      if (!text.trim()) return;
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span>${text}</span>
+        <button class="del">🗑</button>
+      `;
+      list.appendChild(li);
+      saveTasks();
+    }
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      addTask(input.value);
+      input.value = "";
+    });
+
+    list.addEventListener("click", e => {
+      if (e.target.classList.contains("del")) {
+        e.target.parentElement.remove();
+        saveTasks();
+      }
+    });
+
+    // load from localStorage
+    JSON.parse(localStorage.getItem("tasks") || "[]").forEach(addTask);
+  </script>
+</body>
+</html>
